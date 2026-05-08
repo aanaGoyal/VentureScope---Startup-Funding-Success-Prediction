@@ -206,18 +206,9 @@ python app.py
 - PR-AUC is critical for imbalanced datasets
 - Simpler models remain highly competitive
 - Feature engineering improves business realism
-
+- 
 ---
 
-## 🔮 Future Improvements
-
-- SHAP explainability
-- Probability calibration
-- Ensemble methods
-- Survival analysis
-
----
-
-## 👨‍💻 Author
+##  Author
 
 **Aana Goyal**
