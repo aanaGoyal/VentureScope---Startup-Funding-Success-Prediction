@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>VentureScope — Startup Success Predictor</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;400;600;700&family=Fira+Code:wght@400;500&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#07080d;
+  --surface:#0e0f18;
+  --card:#13141f;
+  --card2:#191a28;
+  --border:rgba(255,255,255,0.06);
+  --border2:rgba(255,255,255,0.11);
+  --text:#dde0f0;
+  --muted:#5a5c74;
+  --muted2:#8486a0;
+  --lime:#b8ff57;
+  --lime2:#d4ff8f;
+  --red:#ff5757;
+  --amber:#ffb830;
+  --blue:#57b8ff;
+  --purple:#9b7ff4;
+  --r:12px;
+  --r-sm:7px;
+  --mono:'Fira Code',monospace;
+  --display:'Unbounded',sans-serif;
+  --serif:'Lora',serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--display);
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  overflow-x:hidden;
+  cursor:default;
+}
+
+/* ── scanline texture ─────────────────────────────────────────── */
+body::before{
+  content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:repeating-linear-gradient(
+    0deg,
+    transparent,transparent 2px,
+    rgba(0,0,0,0.08) 2px,rgba(0,0,0,0.08) 4px
+  );
+}
+/* ── corner glow ──────────────────────────────────────────────── */
+body::after{
+  content:'';position:fixed;width:900px;height:900px;border-radius:50%;
+  background:radial-gradient(circle,rgba(184,255,87,0.04) 0%,transparent 65%);
+  top:-300px;right:-300px;pointer-events:none;z-index:0;
+}
+
+/* ── HEADER ───────────────────────────────────────────────────── */
+header{
+  position:sticky;top:0;z-index:200;
+  background:rgba(7,8,13,0.88);
+  backdrop-filter:blur(18px);
+  border-bottom:1px solid var(--border);
+  padding:0 40px;
+  height:58px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.logo{
+  font-size:0.82rem;font-weight:700;letter-spacing:0.04em;
+  display:flex;align-items:center;gap:10px;
+}
+.logo-sq{
+  width:30px;height:30px;border-radius:6px;
+  background:var(--lime);display:grid;place-items:center;
+  color:#07080d;font-size:14px;font-weight:700;
+}
+.header-right{
+  display:flex;align-items:center;gap:16px;
+}
+.pill{
+  font-family:var(--mono);font-size:0.65rem;font-weight:500;
+  padding:4px 12px;border-radius:20px;
+  border:1px solid var(--border2);color:var(--muted2);
+  display:flex;align-items:center;gap:6px;
+}
+.pill.live{border-color:rgba(184,255,87,0.3);color:var(--lime);}
+.pulse{width:6px;height:6px;border-radius:50%;background:var(--lime);
+       animation:blink 2s ease-in-out infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
+
+/* ── LAYOUT ───────────────────────────────────────────────────── */
+.page{max-width:1160px;margin:0 auto;padding:0 40px 80px;position:relative;z-index:1;}
+
+/* ── HERO ─────────────────────────────────────────────────────── */
+.hero{padding:64px 0 48px;animation:rise 0.7s ease both;}
+@keyframes rise{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.hero-tag{
+  font-family:var(--mono);font-size:0.62rem;letter-spacing:0.18em;
+  text-transform:uppercase;color:var(--lime);margin-bottom:24px;
+  display:flex;align-items:center;gap:10px;
+}
+.hero-tag::after{content:'';flex:0 0 36px;height:1px;background:var(--lime);opacity:0.5;}
+.hero h1{
+  font-size:clamp(2.2rem,4.5vw,3.6rem);font-weight:700;
+  line-height:1.05;letter-spacing:-0.03em;margin-bottom:18px;
+}
+.hero h1 .italic{font-family:var(--serif);font-style:italic;font-weight:400;color:var(--lime);}
+.hero p{font-size:0.88rem;color:var(--muted2);line-height:1.7;max-width:500px;font-family:var(--mono);font-weight:400;}
+
+/* ── GRID ─────────────────────────────────────────────────────── */
+.grid{
+  display:grid;
+  grid-template-columns:1fr 360px;
+  gap:20px;
+  align-items:start;
+}
+@media(max-width:880px){.grid{grid-template-columns:1fr;}}
+
+/* ── FORM CARD ────────────────────────────────────────────────── */
+.form-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:var(--r);overflow:hidden;
+  animation:rise 0.75s 0.1s ease both;
+}
+.form-card-head{
+  padding:18px 24px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.card-label{
+  font-size:0.65rem;font-weight:600;letter-spacing:0.1em;
+  text-transform:uppercase;color:var(--muted);
+  display:flex;align-items:center;gap:7px;
+}
+.card-label .dot{width:5px;height:5px;border-radius:50%;background:var(--lime);}
+.card-body{padding:24px;}
+
+/* ── SECTION ──────────────────────────────────────────────────── */
+.sec{margin-bottom:28px;}
+.sec-title{
+  font-family:var(--mono);font-size:0.6rem;font-weight:500;
+  letter-spacing:0.14em;text-transform:uppercase;
+  color:var(--purple);margin-bottom:14px;
+  padding-bottom:8px;border-bottom:1px solid var(--border);
+}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.fgrid.c3{grid-template-columns:repeat(3,1fr);}
+
+/* ── FIELD ────────────────────────────────────────────────────── */
+.field{display:flex;flex-direction:column;gap:5px;}
+.field label{font-size:0.62rem;font-weight:600;color:var(--muted);letter-spacing:0.04em;}
+.field input,.field select{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--r-sm);color:var(--text);
+  font-family:var(--mono);font-size:0.78rem;font-weight:400;
+  padding:9px 13px;outline:none;width:100%;
+  transition:border-color 0.18s,box-shadow 0.18s;
+  -webkit-appearance:none;
+}
+.field input:focus,.field select:focus{
+  border-color:rgba(184,255,87,0.4);
+  box-shadow:0 0 0 3px rgba(184,255,87,0.07);
+}
+.field input::placeholder{color:var(--muted);opacity:0.5;}
+.field input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;}
+
+/* ── SLIDER ───────────────────────────────────────────────────── */
+.sl-wrap{display:flex;flex-direction:column;gap:6px;}
+.sl-wrap label{font-size:0.62rem;font-weight:600;color:var(--muted);letter-spacing:0.04em;}
+.sl-row{display:flex;align-items:center;gap:10px;}
+input[type=range]{
+  -webkit-appearance:none;flex:1;height:3px;
+  background:var(--border2);border-radius:3px;outline:none;cursor:pointer;
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:16px;height:16px;border-radius:50%;
+  background:var(--lime);cursor:pointer;
+  box-shadow:0 0 8px rgba(184,255,87,0.4);
+}
+.sl-num{
+  font-family:var(--mono);font-size:0.75rem;color:var(--lime);
+  min-width:32px;text-align:right;
+}
+
+/* ── TOGGLE ───────────────────────────────────────────────────── */
+.tog-row{
+  display:flex;align-items:center;justify-content:space-between;
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--r-sm);padding:10px 14px;
+}
+.tog-label{font-family:var(--mono);font-size:0.76rem;color:var(--text);}
+.tog{position:relative;display:inline-block;width:40px;height:22px;}
+.tog input{opacity:0;width:0;height:0;}
+.tog-sl{
+  position:absolute;inset:0;background:rgba(255,255,255,0.07);
+  border-radius:22px;cursor:pointer;transition:background 0.22s;
+  border:1px solid var(--border2);
+}
+.tog-sl::after{
+  content:'';position:absolute;width:16px;height:16px;border-radius:50%;
+  background:#fff;top:2px;left:2px;transition:transform 0.22s;
+}
+.tog input:checked+.tog-sl{background:var(--lime);}
+.tog input:checked+.tog-sl::after{transform:translateX(18px);}
+
+/* ── SUBMIT ───────────────────────────────────────────────────── */
+.submit-btn{
+  width:100%;padding:14px;margin-top:4px;
+  background:var(--lime);border:none;border-radius:var(--r-sm);
+  font-family:var(--display);font-size:0.78rem;font-weight:700;
+  letter-spacing:0.04em;color:#07080d;cursor:pointer;
+  transition:opacity 0.18s,transform 0.12s;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+}
+.submit-btn:hover{opacity:0.88;transform:translateY(-1px);}
+.submit-btn:active{transform:translateY(0);}
+.submit-btn.loading{opacity:0.6;pointer-events:none;}
+.spin{
+  width:16px;height:16px;border-radius:50%;
+  border:2px solid rgba(7,8,13,0.25);border-top-color:#07080d;
+  animation:spin 0.65s linear infinite;display:none;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading .spin{display:block;}
+.loading .btn-txt{display:none;}
+
+/* ── RIGHT COL ────────────────────────────────────────────────── */
+.right{display:flex;flex-direction:column;gap:16px;animation:rise 0.75s 0.18s ease both;}
+
+/* ── RESULT CARD ──────────────────────────────────────────────── */
+.result-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:var(--r);overflow:hidden;
+  transition:border-color 0.35s;
+}
+.result-card.s-state{border-color:rgba(184,255,87,0.28);}
+.result-card.f-state{border-color:rgba(255,87,87,0.28);}
+
+/* empty */
+.r-empty{
+  padding:44px 24px;text-align:center;
+  display:flex;flex-direction:column;align-items:center;gap:12px;
+}
+.r-empty-icon{
+  width:52px;height:52px;border-radius:14px;
+  background:var(--surface);border:1px solid var(--border);
+  display:grid;place-items:center;font-size:22px;
+}
+.r-empty h3{font-size:0.85rem;font-weight:600;}
+.r-empty p{font-family:var(--mono);font-size:0.68rem;color:var(--muted);line-height:1.65;max-width:220px;}
+
+/* verdict */
+.verdict{
+  padding:22px 22px 18px;
+  border-bottom:1px solid var(--border);
+  display:flex;gap:14px;align-items:flex-start;
+}
+.v-icon{
+  width:48px;height:48px;border-radius:12px;flex-shrink:0;
+  display:grid;place-items:center;font-size:22px;
+}
+.v-icon.s{background:rgba(184,255,87,0.1);border:1px solid rgba(184,255,87,0.2);}
+.v-icon.f{background:rgba(255,87,87,0.1);border:1px solid rgba(255,87,87,0.2);}
+.v-tag{font-family:var(--mono);font-size:0.6rem;letter-spacing:0.12em;margin-bottom:4px;}
+.v-tag.s{color:var(--lime);}
+.v-tag.f{color:var(--red);}
+.v-name{font-family:var(--mono);font-size:0.68rem;color:var(--muted);margin-top:3px;}
+.v-title{font-size:1.1rem;font-weight:700;letter-spacing:-0.02em;}
+
+/* prob */
+.prob-sec{padding:18px 22px;border-bottom:1px solid var(--border);}
+.prob-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;}
+.prob-lbl{font-family:var(--mono);font-size:0.62rem;color:var(--muted);}
+.prob-val{font-family:var(--mono);font-size:1.5rem;font-weight:500;}
+.bar-bg{height:6px;background:var(--surface);border-radius:6px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:6px;width:0%;transition:width 1s cubic-bezier(0.22,1,0.36,1);}
+.bar-fill.s{background:linear-gradient(90deg,var(--purple),var(--lime));}
+.bar-fill.f{background:linear-gradient(90deg,var(--red),var(--amber));}
+
+/* features */
+.feat-sec{padding:18px 22px;}
+.feat-hd{font-family:var(--mono);font-size:0.58rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);margin-bottom:12px;}
+.feat-row{
+  display:flex;align-items:center;gap:8px;
+  padding:6px 0;border-bottom:1px solid var(--border);font-family:var(--mono);
+}
+.feat-row:last-child{border-bottom:none;}
+.feat-name{flex:1;font-size:0.68rem;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.feat-bar-wrap{flex:0 0 70px;height:4px;background:var(--surface);border-radius:4px;overflow:hidden;}
+.feat-bar{height:100%;background:var(--lime);border-radius:4px;}
+.feat-pct{font-size:0.62rem;color:var(--muted);min-width:34px;text-align:right;}
+
+/* latency */
+.latency{
+  padding:10px 22px;border-top:1px solid var(--border);
+  font-family:var(--mono);font-size:0.6rem;color:var(--muted);
+  display:flex;justify-content:space-between;
+}
+
+/* ── MINI METRICS ─────────────────────────────────────────────── */
+.metrics-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:var(--r);overflow:hidden;
+  display:none;
+}
+.mini-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border);}
+.mini{
+  background:var(--card);padding:14px 16px;
+}
+.mini-lbl{font-family:var(--mono);font-size:0.6rem;color:var(--muted);margin-bottom:4px;}
+.mini-val{font-family:var(--mono);font-size:1rem;font-weight:500;}
+.mini-val.lime{color:var(--lime);}
+.mini-val.red{color:var(--red);}
+.mini-val.amber{color:var(--amber);}
+.mini-val.blue{color:var(--blue);}
+
+/* ── HOW IT WORKS ─────────────────────────────────────────────── */
+.how-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:var(--r);overflow:hidden;
+}
+.how-body{padding:16px 20px 8px;}
+.step{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);}
+.step:last-child{border-bottom:none;}
+.step-n{
+  width:24px;height:24px;border-radius:6px;flex-shrink:0;
+  background:rgba(155,127,244,0.1);border:1px solid rgba(155,127,244,0.2);
+  display:grid;place-items:center;
+  font-family:var(--mono);font-size:0.6rem;color:var(--purple);
+}
+.step-txt strong{display:block;font-size:0.72rem;margin-bottom:2px;}
+.step-txt span{font-family:var(--mono);font-size:0.62rem;color:var(--muted);line-height:1.55;}
+
+/* ── ERROR TOAST ──────────────────────────────────────────────── */
+.toast{
+  position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);
+  background:#1a0808;border:1px solid rgba(255,87,87,0.3);
+  border-radius:var(--r-sm);padding:12px 20px;
+  font-family:var(--mono);font-size:0.72rem;color:var(--red);
+  z-index:999;transition:transform 0.3s ease;white-space:nowrap;
+  max-width:90vw;overflow:hidden;text-overflow:ellipsis;
+}
+.toast.show{transform:translateX(-50%) translateY(0);}
+
+/* ── FOOTER ───────────────────────────────────────────────────── */
+footer{
+  border-top:1px solid var(--border);padding:20px 40px;
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;
+  position:relative;z-index:1;
+}
+.ft{font-family:var(--mono);font-size:0.62rem;color:var(--muted);}
+.tags{display:flex;gap:6px;}
+.tag{
+  font-family:var(--mono);font-size:0.58rem;
+  background:var(--surface);border:1px solid var(--border);
+  color:var(--muted);padding:3px 8px;border-radius:4px;
+}
+
+/* ── HIDDEN ───────────────────────────────────────────────────── */
+.hidden{display:none!important;}
+.pop{animation:popIn 0.3s cubic-bezier(0.22,1,0.36,1) both;}
+@keyframes popIn{from{opacity:0;transform:scale(0.94)}to{opacity:1;transform:scale(1)}}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">
+    <div class="logo-sq">VS</div>
+    VentureScope
+  </div>
+  <div class="header-right">
+    <div class="pill">XGBoost · 41 features</div>
+    <div class="pill live"><div class="pulse"></div>Flask API</div>
+  </div>
+</header>
+
+<div class="page">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-tag">ML-Powered Startup Intelligence</div>
+    <h1>Will your startup<br><span class="italic">succeed?</span></h1>
+    <p>Enter your metrics. Our production XGBoost pipeline — zero leakage, StratifiedKFold tuned — scores your probability in milliseconds.</p>
+  </section>
+
+  <!-- GRID -->
+  <div class="grid">
+
+    <!-- FORM -->
+    <div class="form-card">
+      <div class="form-card-head">
+        <div class="card-label"><div class="dot"></div> Startup Profile</div>
+        <span style="font-family:var(--mono);font-size:0.6rem;color:var(--muted)">26 inputs · 5 sections</span>
+      </div>
+      <div class="card-body">
+
+        <!-- 01 Company -->
+        <div class="sec">
+          <div class="sec-title">01 · Company</div>
+          <div class="fgrid">
+            <div class="field">
+              <label>Startup Name (optional)</label>
+              <input type="text" id="startup_name" placeholder="e.g. NovaTech AI"/>
+            </div>
+            <div class="field">
+              <label>Founded Year</label>
+              <input type="number" id="founded_year" value="2021" min="1990" max="2025"/>
+            </div>
+            <div class="field">
+              <label>Industry</label>
+              <select id="industry">
+                <option>FinTech</option><option>HealthTech</option><option>EdTech</option>
+                <option>SaaS</option><option>E-Commerce</option><option>CleanTech</option>
+                <option>AI/ML</option><option>Cybersecurity</option><option>Biotech</option>
+                <option>PropTech</option><option>AgriTech</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Country</label>
+              <select id="country">
+                <option>USA</option><option>India</option><option>UK</option>
+                <option>Germany</option><option>Singapore</option><option>Canada</option>
+                <option>Israel</option><option>France</option><option>Australia</option><option>Brazil</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Funding Stage</label>
+              <select id="funding_stage">
+                <option>Pre-Seed</option><option>Seed</option><option selected>Series A</option>
+                <option>Series B</option><option>Series C</option><option>Series D</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Employees</label>
+              <input type="number" id="num_employees" value="45" min="1"/>
+            </div>
+          </div>
+        </div>
+
+        <!-- 02 Financials -->
+        <div class="sec">
+          <div class="sec-title">02 · Financials (USD)</div>
+          <div class="fgrid c3">
+            <div class="field">
+              <label>Total Funding (M)</label>
+              <input type="number" id="total_funding" value="3.2" step="0.1"/>
+            </div>
+            <div class="field">
+              <label>Annual Revenue (M)</label>
+              <input type="number" id="annual_revenue" value="0.8" step="0.1"/>
+            </div>
+            <div class="field">
+              <label>Valuation (B)</label>
+              <input type="number" id="valuation" value="0.04" step="0.01"/>
+            </div>
+            <div class="field">
+              <label>Burn Rate / Mo (K)</label>
+              <input type="number" id="burn_rate" value="95"/>
+            </div>
+            <div class="field">
+              <label>Marketing Spend (M)</label>
+              <input type="number" id="marketing_spend" value="0.3" step="0.1"/>
+            </div>
+            <div class="field">
+              <label>Market Size TAM (B)</label>
+              <input type="number" id="tam" value="8.5" step="0.5"/>
+            </div>
+          </div>
+        </div>
+
+        <!-- 03 Scores -->
+        <div class="sec">
+          <div class="sec-title">03 · Performance Scores</div>
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <div class="sl-wrap">
+              <label>Product–Market Fit Score</label>
+              <div class="sl-row">
+                <input type="range" id="pmf_score" min="0" max="100" value="65" oninput="sv(this,'pmf_v')"/>
+                <div class="sl-num" id="pmf_v">65</div>
+              </div>
+            </div>
+            <div class="sl-wrap">
+              <label>Customer Retention Rate (%)</label>
+              <div class="sl-row">
+                <input type="range" id="retention" min="0" max="100" value="72" oninput="sv(this,'ret_v')"/>
+                <div class="sl-num" id="ret_v">72</div>
+              </div>
+            </div>
+            <div class="sl-wrap">
+              <label>Success Score</label>
+              <div class="sl-row">
+                <input type="range" id="success_score" min="0" max="100" value="58" oninput="sv(this,'ss_v')"/>
+                <div class="sl-num" id="ss_v">58</div>
+              </div>
+            </div>
+            <div class="sl-wrap">
+              <label>Tech Debt Score</label>
+              <div class="sl-row">
+                <input type="range" id="tech_debt" min="0" max="100" value="30" oninput="sv(this,'td_v')"/>
+                <div class="sl-num" id="td_v">30</div>
+              </div>
+            </div>
+            <div class="sl-wrap">
+              <label>Geographic Expansion Index</label>
+              <div class="sl-row">
+                <input type="range" id="geo_exp" min="0" max="100" value="40" oninput="sv(this,'ge_v')"/>
+                <div class="sl-num" id="ge_v">40</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 04 Team -->
+        <div class="sec">
+          <div class="sec-title">04 · Team &amp; Investors</div>
+          <div class="fgrid">
+            <div class="field">
+              <label>Founder Experience (yrs)</label>
+              <input type="number" id="founder_exp" value="7" min="0"/>
+            </div>
+            <div class="field">
+              <label>Previous Startups</label>
+              <input type="number" id="prev_startups" value="1" min="0"/>
+            </div>
+            <div class="field">
+              <label>Avg Investor Exp (yrs)</label>
+              <input type="number" id="investor_exp" value="11" min="0"/>
+            </div>
+            <div class="field">
+              <label>Customer Base (M)</label>
+              <input type="number" id="customer_base" value="0.03" step="0.01"/>
+            </div>
+          </div>
+          <div style="display:grid;gap:8px;margin-top:10px;">
+            <div class="tog-row">
+              <span class="tog-label">Has Patent</span>
+              <label class="tog"><input type="checkbox" id="patent" checked/><span class="tog-sl"></span></label>
+            </div>
+            <div class="tog-row">
+              <span class="tog-label">Backed by Top-Tier VC</span>
+              <label class="tog"><input type="checkbox" id="top_vc"/><span class="tog-sl"></span></label>
+            </div>
+          </div>
+        </div>
+
+        <!-- 05 Tech -->
+        <div class="sec">
+          <div class="sec-title">05 · Technology &amp; Risk</div>
+          <div class="fgrid c3">
+            <div class="field">
+              <label>Tech Stack</label>
+              <select id="tech_stack">
+                <option>Python / ML</option><option>Node.js</option><option>Java / Spring</option>
+                <option>Ruby on Rails</option><option>.NET / C#</option><option>Go</option>
+                <option>Rust</option><option>PHP / Laravel</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Regulatory Risk</label>
+              <select id="reg_risk">
+                <option>Low</option><option selected>Medium</option><option>High</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Social Followers (K)</label>
+              <input type="number" id="social_followers" value="18" min="0"/>
+            </div>
+          </div>
+        </div>
+
+        <!-- BUTTON -->
+        <button class="submit-btn" id="predictBtn" onclick="predict()">
+          <div class="spin"></div>
+          <span class="btn-txt">→ Run Prediction</span>
+        </button>
+
+      </div>
+    </div>
+
+    <!-- RIGHT -->
+    <div class="right">
+
+      <!-- RESULT -->
+      <div class="result-card" id="resultCard">
+        <div class="form-card-head">
+          <div class="card-label"><div class="dot"></div> Result</div>
+        </div>
+
+        <div class="r-empty" id="rEmpty">
+          <div class="r-empty-icon">◎</div>
+          <h3>Awaiting Input</h3>
+          <p>Complete the form and hit Run Prediction to get your live model score.</p>
+        </div>
+
+        <div id="rContent" class="hidden">
+          <div class="verdict" id="verdictBlock">
+            <div class="v-icon" id="vIcon">🚀</div>
+            <div>
+              <div class="v-tag" id="vTag">SUCCESS</div>
+              <div class="v-title" id="vTitle">High Potential</div>
+              <div class="v-name" id="vName">—</div>
+            </div>
+          </div>
+
+          <div class="prob-sec">
+            <div class="prob-top">
+              <div class="prob-lbl">Success Probability</div>
+              <div class="prob-val" id="probVal">—</div>
+            </div>
+            <div class="bar-bg"><div class="bar-fill" id="barFill"></div></div>
+          </div>
+
+          <div class="feat-sec">
+            <div class="feat-hd">Top Model Features</div>
+            <div id="featList"></div>
+          </div>
+
+          <div class="latency" id="latencyRow">
+            <span>Pipeline latency</span><span id="latVal">—</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- MINI METRICS -->
+      <div class="metrics-card" id="metricsCard">
+        <div class="form-card-head">
+          <div class="card-label"><div class="dot"></div> Signal Breakdown</div>
+        </div>
+        <div class="mini-grid" id="miniGrid"></div>
+      </div>
+
+      <!-- HOW IT WORKS -->
+      <div class="how-card">
+        <div class="form-card-head">
+          <div class="card-label"><div class="dot"></div> Pipeline Steps</div>
+        </div>
+        <div class="how-body">
+          <div class="step">
+            <div class="step-n">01</div>
+            <div class="step-txt"><strong>Group-wise imputation</strong><span>NaNs filled by Industry × Stage medians. Fit on train only.</span></div>
+          </div>
+          <div class="step">
+            <div class="step-n">02</div>
+            <div class="step-txt"><strong>Outlier treatment</strong><span>log₁p on 5 financial cols. IQR-cap burn rate — train bounds.</span></div>
+          </div>
+          <div class="step">
+            <div class="step-n">03</div>
+            <div class="step-txt"><strong>Encoding</strong><span>OrdinalEncoder for stage. OHE for nominals. Dummy alignment.</span></div>
+          </div>
+          <div class="step">
+            <div class="step-n">04</div>
+            <div class="step-txt"><strong>Feature engineering</strong><span>Company_Age · Startup_Strength · Valuation/Revenue ratio.</span></div>
+          </div>
+          <div class="step">
+            <div class="step-n">05</div>
+            <div class="step-txt"><strong>VIF filter + XGBoost</strong><span>High-VIF cols removed. scale_pos_weight for imbalance. F1 Macro tuned.</span></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <span class="ft">VentureScope · XGBoost Startup Predictor · Flask API</span>
+  <div class="tags">
+    <span class="tag">sklearn</span><span class="tag">xgboost</span>
+    <span class="tag">pandas</span><span class="tag">flask</span><span class="tag">joblib</span>
+  </div>
+</footer>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+/* ── slider sync ──────────────────────────────────────────────── */
+function sv(el, id){ document.getElementById(id).textContent = el.value; }
+
+/* ── collect form → JSON ──────────────────────────────────────── */
+function collect(){
+  const g = id => document.getElementById(id);
+  return {
+    startup_name    : g('startup_name').value,
+    founded_year    : g('founded_year').value,
+    industry        : g('industry').value,
+    country         : g('country').value,
+    funding_stage   : g('funding_stage').value,
+    num_employees   : g('num_employees').value,
+    total_funding   : g('total_funding').value,
+    annual_revenue  : g('annual_revenue').value,
+    valuation       : g('valuation').value,
+    burn_rate       : g('burn_rate').value,
+    marketing_spend : g('marketing_spend').value,
+    tam             : g('tam').value,
+    pmf_score       : g('pmf_score').value,
+    retention       : g('retention').value,
+    success_score   : g('success_score').value,
+    tech_debt       : g('tech_debt').value,
+    geo_exp         : g('geo_exp').value,
+    founder_exp     : g('founder_exp').value,
+    prev_startups   : g('prev_startups').value,
+    investor_exp    : g('investor_exp').value,
+    customer_base   : g('customer_base').value,
+    patent          : g('patent').checked ? 1 : 0,
+    top_vc          : g('top_vc').checked  ? 1 : 0,
+    tech_stack      : g('tech_stack').value,
+    reg_risk        : g('reg_risk').value,
+    social_followers: g('social_followers').value,
+  };
+}
+
+/* ── toast ────────────────────────────────────────────────────── */
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 4000);
+}
+
+/* ── render result ────────────────────────────────────────────── */
+function renderResult(data){
+  const isS = data.success;
+  const prob = data.probability;
+
+  /* card border */
+  const card = document.getElementById('resultCard');
+  card.classList.remove('s-state','f-state');
+  card.classList.add(isS ? 's-state' : 'f-state');
+
+  /* show content, hide empty */
+  document.getElementById('rEmpty').classList.add('hidden');
+  const rc = document.getElementById('rContent');
+  rc.classList.remove('hidden');
+  rc.classList.add('pop');
+
+  /* verdict */
+  const icon = document.getElementById('vIcon');
+  icon.className = `v-icon ${isS?'s':'f'}`;
+  icon.textContent = isS ? '🚀' : '⚠️';
+
+  const tag = document.getElementById('vTag');
+  tag.className = `v-tag ${isS?'s':'f'}`;
+  tag.textContent = isS ? 'SUCCESS LIKELY' : 'AT RISK';
+
+  document.getElementById('vTitle').textContent =
+    isS ? (prob>=80?'Very High Potential':'Promising') : (prob<30?'High Risk':'Needs Work');
+
+  document.getElementById('vName').textContent =
+    data.startup_name && data.startup_name !== 'Unknown' ? data.startup_name : '—';
+
+  /* probability bar */
+  document.getElementById('probVal').textContent = `${prob.toFixed(1)}%`;
+  const fill = document.getElementById('barFill');
+  fill.className = `bar-fill ${isS?'s':'f'}`;
+  requestAnimationFrame(()=>{ fill.style.width = `${prob}%`; });
+
+  /* top features */
+  const maxImp = Math.max(...data.top_features.map(f=>f.importance));
+  document.getElementById('featList').innerHTML = data.top_features.map(f=>`
+    <div class="feat-row">
+      <div class="feat-name" title="${f.feature}">${f.feature}</div>
+      <div class="feat-bar-wrap">
+        <div class="feat-bar" style="width:${Math.round((f.importance/maxImp)*100)}%"></div>
+      </div>
+      <div class="feat-pct">${(f.importance*100).toFixed(1)}%</div>
+    </div>
+  `).join('');
+
+  /* latency */
+  document.getElementById('latVal').textContent = `${data.latency_ms} ms`;
+
+  /* mini metrics */
+  const funding   = parseFloat(document.getElementById('total_funding').value)||0;
+  const revenue   = parseFloat(document.getElementById('annual_revenue').value)||0;
+  const burn      = parseFloat(document.getElementById('burn_rate').value)||1;
+  const runway    = Math.round((funding*1000)/burn);
+  const efficiency= funding>0 ? Math.round((revenue/funding)*100) : 0;
+
+  const mc = document.getElementById('metricsCard');
+  mc.style.display='block';
+  document.getElementById('miniGrid').innerHTML = `
+    <div class="mini">
+      <div class="mini-lbl">Success probability</div>
+      <div class="mini-val ${isS?'lime':'red'}">${prob.toFixed(1)}%</div>
+    </div>
+    <div class="mini">
+      <div class="mini-lbl">Runway estimate</div>
+      <div class="mini-val ${runway>=18?'lime':runway>=10?'amber':'red'}">${runway} mo</div>
+    </div>
+    <div class="mini">
+      <div class="mini-lbl">Revenue / Funding</div>
+      <div class="mini-val blue">${efficiency}%</div>
+    </div>
+    <div class="mini">
+      <div class="mini-lbl">Risk tier</div>
+      <div class="mini-val ${prob>=70?'lime':prob>=50?'amber':'red'}">${prob>=70?'Low':prob>=50?'Moderate':'High'}</div>
+    </div>
+  `;
+}
+
+/* ── validation error banner ──────────────────────────────────── */
+function showErrors(errs){
+  let box = document.getElementById('errBox');
+  if(!box){
+    box = document.createElement('div');
+    box.id = 'errBox';
+    box.style.cssText='background:#1a0808;border:1px solid rgba(255,87,87,0.3);border-radius:7px;padding:14px 18px;margin-bottom:16px;font-family:var(--mono);font-size:0.7rem;color:#ff8a8a;line-height:1.7;';
+    document.querySelector('.card-body').prepend(box);
+  }
+  box.innerHTML = '<strong style="color:#ff5757">Fix these before predicting:</strong><br>' + errs.map(e=>'• '+e).join('<br>');
+  box.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function clearErrors(){ const b=document.getElementById('errBox'); if(b)b.remove(); }
+
+/* ── warnings strip ───────────────────────────────────────────── */
+function showWarnings(warns){
+  let box = document.getElementById('warnBox');
+  if(!box){
+    box = document.createElement('div');
+    box.id = 'warnBox';
+    box.style.cssText='background:#1a1200;border:1px solid rgba(255,184,48,0.3);border-radius:7px;padding:10px 14px;margin:12px 22px;font-family:var(--mono);font-size:0.62rem;color:#ffcf6b;line-height:1.65;';
+    const probSec = document.getElementById('rContent').querySelector('.prob-sec');
+    if(probSec) probSec.after(box);
+  }
+  box.innerHTML = '<strong style="color:#ffb830">Input warnings:</strong><br>' + warns.join('<br>');
+}
+function clearWarnings(){ const b=document.getElementById('warnBox'); if(b)b.remove(); }
+
+/* ── main predict ─────────────────────────────────────────────── */
+async function predict(){
+  clearErrors();
+  const btn = document.getElementById('predictBtn');
+  btn.classList.add('loading');
+
+  let data;
+  try {
+    const res = await fetch('/predict', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(collect()),
+    });
+    data = await res.json();
+    if (!res.ok) {
+      btn.classList.remove('loading');
+      if (res.status === 422 && Array.isArray(data.details)) {
+        showErrors(data.details);
+      } else {
+        const msg = Array.isArray(data.details)
+          ? data.details.join(' · ')
+          : (data.details || data.error || 'Server error');
+        showToast('Error: ' + msg);
+      }
+      return;
+    }
+  } catch(e) {
+    btn.classList.remove('loading');
+    showToast('Could not reach Flask API. Is app.py running on :5000?');
+    return;
+  }
+
+  btn.classList.remove('loading');
+  clearWarnings();
+  renderResult(data);
+  if(data.warnings && data.warnings.length > 0){ showWarnings(data.warnings); }
+  document.getElementById('resultCard').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+</script>
+</body>
+</html>
